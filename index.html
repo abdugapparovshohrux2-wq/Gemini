@@ -1,0 +1,102 @@
+```react
+import React, { useState, useEffect } from 'react';
+import { Activity, Brain, Heart, Users, Compass, Clock, Map, Star, Shield, Zap, Info, ArrowRight, BookOpen, CheckCircle2, AlertTriangle, Lightbulb } from 'lucide-react';
+
+// --- 1. CHUQURLASHTIRILGAN METAFIZIK BAZA (HECH NARSA QISQARTIRILMAGAN) ---
+const ELEMENTS = {
+  Wood: { 
+    uz: 'Yogʻoch', color: 'text-emerald-600', bg: 'bg-emerald-100', border: 'border-emerald-200',
+    organ: 'Jigar, Oʻt pufagi, Asab tizimi, Koʻzlar, Paylar.', 
+    health_excess: "Yogʻochning haddan ortishi (Stress holati): Jigar faoliyatining buzilishi, o't pufagida tosh yig'ilishi. Asab tizimining o'ta taranglashishi natijasida kuchli bosh og'riqlari (migren), yuqori qon bosimi, mushak spazmlari va ko'rish qobiliyatining pasayishi kuzatiladi. Ruhiy jihatdan inson doimiy g'azab, jahl va murosasizlik holatida bo'ladi.",
+    health_deficiency: "Yogʻochning yetishmasligi (Zaiflik holati): Qon yaratish tizimining susayishi, doimiy xronik charchoq, immunitetning pasayishi kuzatiladi. Inson ertalablari uyg'onishga qiynaladi, tanada moslashuvchanlik yo'qoladi. Ruhiy jihatdan maqsadning yo'qligi, tushkunlik, apatiya va qat'iyatsizlik kuchayadi.",
+    emotion: 'Gʻazab, o‘jarlik / Rivojlanish, rahm-shafqat',
+    psychology: "Yogʻoch (Wood) — bahor va o'sish energiyasi. Psixologik jihatdan bu insonlar doimiy rivojlanishga, bilim olishga va kengayishga intiladilar. Ular xuddi daraxt kabi yorug'lik sari intiladi. Ularning ichki dunyosida doimo yangilik yaratish istagi yonib turadi.",
+    advice_replenish: "Yogʻoch energiyasini qanday to'ldirish kerak? \n1. Tabiat qo'ynida ko'proq vaqt o'tkazish, o'simliklar parvarish qilish. O'rmon va bog'larda sayr qilish. \n2. Yangi bilimlarni o'zlashtirish, doimiy o'qish va izlanish. \n3. Kunn tartibiga rejalashtirishni kiritish. Daraxt asta-sekin o'sganidek, ishlarni bosqichma-bosqich reja bilan amalga oshiring. \n4. Oziq-ovqat: Yashil sabzavotlar, ko'katlar, nordon ta'mli mahsulotlar iste'molini ko'paytiring.",
+    conflict_strategy: "Agar dushmaningiz kuchli Metall (sizni qirquvchi) bo'lsa, u bilan ochiq jangga kirmang. Metallni eritish uchun Olov (muloqot, jamoatchilik, yorqinlik, sotsial tarmoqlar) elementidan foydalaning. O'z ustingizda ishlash va moslashuvchanlik orqali raqibni charchating."
+  },
+  Fire: { 
+    uz: 'Olov', color: 'text-red-600', bg: 'bg-red-100', border: 'border-red-200',
+    organ: 'Yurak, Ingichka ichak, Qon aylanuvchi tizim, Til, Miyaning faolligi.', 
+    health_excess: "Olovning haddan ortishi (Stress holati): Yurak urishining keskin tezlashishi (taxikardiya), qon bosimining oshishi, qon quyuqlashishi, surunkali uyqusizlik, tanadagi turli yallig'lanishlar va isitmalar. Ruhiy jihatdan o'ta asabiylik, hissiyotlarning portlashi, sabrsizlik, vahima xurujlari (panic attacks) kuzatiladi.",
+    health_deficiency: "Olovning yetishmasligi (Zaiflik holati): Qon aylanishining yomonlashuvi, doimiy sovuq qotish (qo'l va oyoqlarning muzlashi), yurak yetishmovchiligi, ovqat hazm qilishning sekinlashishi. Ruhiy jihatdan depressiya, hayotdan quvonch topa olmaslik, ilhomning mutlaqo yo'qligi va hissiy sovuqlik seziladi.",
+    emotion: 'Quvonch, ehtiros / Sabrsizlik, nafrat',
+    psychology: "Olov (Fire) — yoz va cho'qqi energiyasi. Bu insonlar atrofdagilarga nur va issiqlik tarqatuvchi, xarizmatik, ochiqko'ngil va ilhomlantiruvchi shaxslardir. Ular diqqat markazida bo'lishni yoqtiradilar. Qarorlarni uzoq o'ylab o'tirmay, instinkt bilan tez qabul qiladilar.",
+    advice_replenish: "Olov energiyasini qanday to'ldirish kerak? \n1. Ijtimoiy aloqalarni kuchaytirish, odamlar bilan ko'proq muloqot qilish, tadbirlarda faol qatnashish. \n2. Quyosh nurida ko'proq yurish, yorug' va issiq joylarda yashash. Qizil va issiq rangdagi liboslar kiyish. \n3. O'z his-tuyg'ularingizni yashirmaslik, ijod bilan shug'ullanish. \n4. Oziq-ovqat: Qizil rangli mahsulotlar (pomidor, qizil qalampir), achchiq ta'mlar iste'molini me'yorida ko'paytirish.",
+    conflict_strategy: "Agar raqibingiz kuchli Suv (sizni o'chiruvchi) bo'lsa, to'g'ridan-to'g'ri qarshilik qilmang. Suvni o'zlashtirish uchun Yog'och (bilim, qonun, vositachilar) elementidan foydalaning. Emotsiyalar bilan emas, qonuniy va rasmiy kelishuvlar orqali hal qiling."
+  },
+  Earth: { 
+    uz: 'Yer', color: 'text-amber-600', bg: 'bg-amber-100', border: 'border-amber-200',
+    organ: 'Oshqozon, Taloq, Mushaklar, Ogʻiz boʻshligʻi, Ovqat hazm qilish.', 
+    health_excess: "Yerning haddan ortishi (Stress holati): Metabolizmning o'ta sekinlashishi, kuchli semizlik, shishlar yig'ilishi, tana og'irlashishi, qandli diabetga moyillik, hazm qilish tizimidagi tiqilmalar. Ruhiy jihatdan bir fikrga qotib qolish, doimiy xavotir (overthinking) va o'zgarishlardan kuchli qo'rquv kuzatiladi.",
+    health_deficiency: "Yerning yetishmasligi (Zaiflik holati): Oshqozon yara kasalliklari, oziqa moddalarining so'rilmasligi tufayli ozib ketish, mushaklar atrofiyasi, terining osilib qolishi. Ruhiy jihatdan ishonchsizlik, oyoq ostida zamin yo'qdek his qilish, beqarorlik va asabiy zo'riqish kuzatiladi.",
+    emotion: 'Xavotir, o‘ychanlik / Barqarorlik, ishonch, g\'amxo\'rlik',
+    psychology: "Yer (Earth) — markaz va barqarorlik energiyasi. Bu insonlar o'ta ishonchli, oilaparvar, g'amxo'r va konservativdir. Tavakkal qilishni butunlay yomon ko'radilar. Qarorni faqat barcha xavflarni tahlil qilgandan so'ng qabul qiladilar.",
+    advice_replenish: "Yer energiyasini qanday to'ldirish kerak? \n1. Hayotda barqarorlik va tartib yaratish. Uy va ish joyida qat'iy rejim o'rnatish. \n2. Tuproq, yer bilan ishlash, dehqonchilik, toshlar yig'ish yoki sopol buyumlar yasash bilan shug'ullanish. \n3. Xavotirlarni kamaytirish uchun meditatsiya va yoga amaliyotlari. \n4. Oziq-ovqat: Sariq, jigarrang va to'q sariq mahsulotlar (qovoq, sabzi, donli ekinlar), shirin ta'mlar.",
+    conflict_strategy: "Agar raqibingiz kuchli Yog'och (sizni teshib o'tuvchi) bo'lsa, o'jarlik qilmang. Yog'ochni kesish uchun Metall (aniq qoidalar, intizom, shafqatsiz faktlar) dan foydalaning. Yuzaga kelgan muammolarni aniq hujjatlar bilan bosti-bosti qiling."
+  },
+  Metal: { 
+    uz: 'Metall', color: 'text-slate-500', bg: 'bg-slate-200', border: 'border-slate-300',
+    organ: 'Oʻpka, Yoʻgʻon ichak, Teri, Nafas olish tizimi, Tishlar.', 
+    health_excess: "Metallning haddan ortishi (Stress holati): Nafas yo'llari spazmlari, astma, quruq yo'tal, yo'g'on ichak muammolari (qabziyat), terining o'ta quruqlashishi va toshmalar. Ruhiy jihatdan o'ta sovuqqonlik, qattiqqo'llik, mukammallikka intilish tufayli asab tolalarining zo'riqishi va boshqalarni ezish kuzatiladi.",
+    health_deficiency: "Metallning yetishmasligi (Zaiflik holati): Tez-tez va og'ir shamollashlar, o'pka yallig'lanishlari, nafas yetishmovchiligi, terining himoya qatlami zaiflashishi. Ruhiy jihatdan qat'iyatning yo'qligi, o'z chegaralarini himoya qila olmaslik, doimiy qayg'u va yig'loqilik holati.",
+    emotion: 'Qaygʻu, depressiya / Qatʼiyat, adolat, intizom',
+    psychology: "Metall (Metal) — kuz va hosilni yig'ish energiyasi. Bu insonlar strukturani, tartibni va qonun-qoidalarni yaxshi ko'radilar. Ular prinsipial, mantiqiy va adolatli bo'lishadi. Fikrlash tarzi 'oq' va 'qora'dan iborat. Toksik vaziyatlarni xuddi qilichdek kesib tashlaydilar.",
+    advice_replenish: "Metall energiyasini qanday to'ldirish kerak? \n1. Intizom va aniqlik. Hayotingizdagi ortiqcha narsalardan (odamlar, buyumlar, fikrlar) shafqatsiz voz kechish (minimalizm). \n2. Nafas olish mashqlari (pranayama) — bu o'pkani va metall energiyasini tozalaydi. \n3. O'z chegaralaringizni qat'iy belgilash va yo'q deyishni o'rganish. Oltin va kumush taqinchoqlar taqish. \n4. Oziq-ovqat: Oq rangli mahsulotlar (sarimsoq, turp, piyoz), achchiq-o'tkir ta'mlar.",
+    conflict_strategy: "Agar raqibingiz kuchli Olov (sizni erituvchi) bo'lsa, u bilan hissiyotlarga berilib aytishmang. Olovni o'chirish uchun Suv (donolik, moslashuvchanlik, sukut saqlash, yashirin ma'lumot) energiyasidan foydalaning. Provokatsiyalarga uchmang."
+  },
+  Water: { 
+    uz: 'Suv', color: 'text-blue-600', bg: 'bg-blue-100', border: 'border-blue-200',
+    organ: 'Buyrak, Siydik pufagi, Suyaklar, Quloqlar, Jinsiy va Gormonal tizim.', 
+    health_excess: "Suvning haddan ortishi (Stress holati): Buyrak va siydik yo'llarining yallig'lanishi, tanada suv va shishlarning ko'payishi, gormonal buzilishlar, mutlaq sovuqlik, jinsiy faoliyatdagi muammolar. Ruhiy jihatdan izolyatsiyaga tushish, vahima xurujlari, asossiz va chuqur fobiya (qo'rquvlar) kuzatiladi.",
+    health_deficiency: "Suvning yetishmasligi (Zaiflik holati): Suyaklarning mo'rtlashishi, tish to'kilishi, soch oqarishi, erta qarish jarayonlari, bepushtlik, eshitish qobiliyatining pasayishi, beldagi og'riqlar, hayotiy energiya (Qi) zaxirasining tugashi. Ruhiy jihatdan iroda va sabrning yetishmasligi seziladi.",
+    emotion: 'Qoʻrquv, vahima / Donolik, moslashuvchanlik, chuqurlik',
+    psychology: "Suv (Water) — qish va saqlash energiyasi. Suv elementi egalari moslashuvchan, aqlli, strategik fikrlovchi va o'ta sirli shaxslardir. Ular devorni buzib o'tmaydilar, balki suv kabi aylanib o'tib, maqsadga erishadilar. Ular sirlarni saqlashda tengsizdir.",
+    advice_replenish: "Suv energiyasini qanday to'ldirish kerak? \n1. Suyuqlik balansini saqlash, ko'proq toza suv ichish, suzish, dengiz va ko'llar bo'yida hordiq chiqarish. \n2. Falsafa, psixologiya, raqamlar yoxud ezoterika bilan shug'ullanish (chuqur fikrlash). \n3. Yetarlicha uxlash. Suv — bu saqlash energiyasi, uyquni buzish suvni quritadi. \n4. Oziq-ovqat: Qora va to'q ko'k rangli mahsulotlar (qora kunjut, dengiz mahsulotlari), sho'r ta'mlarni me'yorida saqlash.",
+    conflict_strategy: "Agar raqibingiz kuchli Yer (sizni to'sib qo'yuvchi) bo'lsa, unga to'g'ridan-to'g'ri bosim o'tkazmang. Yerni yorib o'tish uchun Yog'och (yangi g'oyalar, tarmoqlar, o'sish) dan foydalaning. To'siqqa urildingizmi? Boshqa yo'l (yangi tarmoq) orqali aylanib o'ting."
+  }
+};
+
+const STEMS = [
+  { id: 0, name: 'Jia', uz: 'Jia (Yang Daraxt)', el: 'Wood', strengths: "Siz azim va baland daraxtsiz. Kuchli iroda, yetakchilik qobiliyati, adolatparvarlik, qat'iyat mujassam. Maqsad sari to'g'ri intilasiz va boshqalarga soya (himoya) berasiz.", weaknesses: "Egiluvchanlikning mutlaqo yo'qligi (qaysarlik). Boshqalar fikrini qabul qila olmaysiz. Qattiq shamol (bosim) ostida egilishdan ko'ra sinishni afzal ko'rasiz." },
+  { id: 1, name: 'Yi', uz: 'Yi (Yin Daraxt)', el: 'Wood', strengths: "Siz pechakgul yoki chirmovuqsiz. O'ta yuqori moslashuvchanlik, diplomatiya. Eng qiyin sharoitlarda ham toshni yorib chiqib omon qolish va yo'l topish qobiliyati.", weaknesses: "O'zining qat'iy chegarasi yo'qligi, birovlarga qaram bo'lib qolishga moyillik, qaror qabul qilishdagi uzoq ikkilanishlar." },
+  { id: 2, name: 'Bing', uz: 'Bing (Yang Olov)', el: 'Fire', strengths: "Siz osmondagi Quyoshsiz. Xarizma, saxiylik, optimizm, keng ko'lamli fikrlash. Atrofdagilarga motivatsiya va nur tarqatish, e'tibor markazida bo'lish qobiliyati.", weaknesses: "Sabrsizlik, maqtovga o'ta o'chlik. Hissiyotlarini jilovlay olmaslik va ba'zida haddan tashqari qizdirib, boshqalarni charchatib qo'yish." },
+  { id: 3, name: 'Ding', uz: 'Ding (Yin Olov)', el: 'Fire', strengths: "Siz sham chirog'i yoki yulduzsiz. O'tkir farosat, detallarga e'tibor, ilhomlantiruvchi. Siz faqat qorong'ulikda (qiyinchilikda) odamlarga yo'l ko'rsatadigan sirli insonsiz.", weaknesses: "Asabiylik, shubhaguvoylik, hissiyotlarning tez o'zgarishi. Faqat kuchli motivatsiya bo'lgandagina ishlab, boshqa vaqt so'nib qolish ehtimoli." },
+  { id: 4, name: 'Wu', uz: 'Wu (Yang Yer)', el: 'Earth', strengths: "Siz mustahkam Togsiz. Ishonchlilik, barqarorlik, og'ir-bosiqlik. Odamlar sizga suyanadi. Sir saqlash va jiddiy maslahat berishda sizga yetadigani yo'q.", weaknesses: "Haddan tashqari konservatizm. O'zgarishlardan va kutilmagan syurprizlardan qo'rqish. Joyingizdan qo'zg'alishingiz (yangilikka o'tish) juda qiyin." },
+  { id: 5, name: 'Ji', uz: 'Ji (Yin Yer)', el: 'Earth', strengths: "Siz unumdor Tuproq/Bogsiz. G'amxo'rlik, bag'rikenglik, oziqlantirish. Jamoani jipslashtirish, birovlarning dardiga darmon bo'lish va resurslarni to'g'ri taqsimlash.", weaknesses: "O'zini mutlaqo qurbon qilish. Boshqalarni deb o'z manfaatlaridan voz kechish, shaxsiy chegaralarning zaifligi. Hamma narsani (yaxshini ham, yomonni ham) ichga yutish." },
+  { id: 6, name: 'Geng', uz: 'Geng (Yang Metall)', el: 'Metal', strengths: "Siz o'tkir Qilichsiz. Mardlik, sadoqat, shafqatsiz to'g'riso'zlik. Qat'iy intizom va inqirozli vaziyatlarda hech qanday emotsiyasiz sovuqqon qaror qabul qilish.", weaknesses: "O'ta shafqatsizlik. Odamlarning his-tuyg'ularini inobatga olmaslik. Adolatsizlikni ko'rganda portlab, atrofdagilarni 'kesib' tashlash." },
+  { id: 7, name: 'Xin', uz: 'Xin (Yin Metall)', el: 'Metal', strengths: "Siz Zargarlik buyumisiz. Nafosat, estetika, aniqlik va mantiq. Ko'zga ko'rinmas detallarni payqash, aqliy mehnatdagi ustunlik. Porlash va qadrlanish istagi.", weaknesses: "Qiyinchiliklarga (qo'pol, jismoniy ishlarga) mutlaqo chidamsizlik. O'z qadrim baland deb kerilish, ba'zida sirtqi go'zallikka ortiqcha berilib, mazmunni yo'qotish." },
+  { id: 8, name: 'Ren', uz: 'Ren (Yang Suv)', el: 'Water', strengths: "Siz qudratli Okeansiz. Dinamika, strategik tafakkur, kuchli energiya. To'siqlarni kuch bilan yuvib ketish yoki aylanib o'tishdagi mislsiz ustalik.", weaknesses: "Kenglikni nazorat qila olmaslik. O'zgaruvchan qoidalar. Boshqalarga ortiqcha bosim o'tkazish (xuddi toshqin kabi) va ba'zida boshqarib bo'lmaydigan holatga kelish." },
+  { id: 9, name: 'Gui', uz: 'Gui (Yin Suv)', el: 'Water', strengths: "Siz Yomg'ir yoki Shudringsiz. Kuchli intuitsiya, donolik, sezgirlik. Odamlarning ong ostiga ta'sir qilish va har qanday tirqishdan yashirincha kirib borish qobiliyati.", weaknesses: "O'ta sirli va tushunarsiz tabiat. Vahimaga va xavotirga tez tushish. Fikrlarning tez o'zgarishi (bulut kabi). Ochiq kurashishdan qochib yashirinish." }
+];
+
+const BRANCHES = [
+  { id: 0, name: 'Zi', animal: 'Sichqon', el: 'Water', hidden: 'Gui (100%)', stage: 'Choʻqqi', clash: 'Ot (Wu)', combo: 'Sigir (Chou)', xing: 'Quyon (Mao)', clash_desc: "Ot yili/oyi kelganda (yoki Ot burjidagi odam bilan): Hissiyotlar va mantiq o'rtasida katta ziddiyat (Olov va Suv to'qnashuvi). Impulsiv moliyaviy va oilaviy qarorlar qabul qilmang. \nJazo (Xing): Quyon bilan uchrashganda hurrmatsizlik jazosi — o'zaro ishonchsizlik va xiyonat xavfi." },
+  { id: 1, name: 'Chou', animal: 'Sigir', el: 'Earth', hidden: 'Ji (60%), Xin (30%), Gui (10%)', stage: 'Qabr/Ombor', clash: 'Qoʻy (Wei)', combo: 'Sichqon (Zi)', xing: 'It, Qoʻy', clash_desc: "Qo'y yili/oyi kelganda: Karyera, uy-joy va ichki barqarorlikda silkinishlar. Ichki qo'rquvlar yuzaga chiqadi. Lekin bu to'qnashuv 'Boylik ombori'ni ochishi, katta moddiy foyda keltirishi ham mumkin. \nJazo (Xing): It va Qo'y bilan uchrashganda tahqirlash jazosi — o'z-o'zini qiynash va g'urur toptalishi." },
+  { id: 2, name: 'Yin', animal: 'Yoʻlbars', el: 'Wood', hidden: 'Jia (60%), Bing (30%), Wu (10%)', stage: 'Tugʻilish', clash: 'Maymun (Shen)', combo: 'Toʻngʻiz (Hai)', xing: 'Ilon, Maymun', clash_desc: "Maymun yili/oyi kelganda: Harakatlanish va sayohatlarda xavflar, avariya yoki jarohatlanish ehtimoli ortadi. Diplomatik bo'lish talab etiladi. \nJazo (Xing): Ilon va Maymun bilan uchrashganda minnatdorchilik yo'qligi jazosi — qilingan yaxshilikka yomonlik qaytishi." },
+  { id: 3, name: 'Mao', animal: 'Quyon', el: 'Wood', hidden: 'Yi (100%)', stage: 'Choʻqqi', clash: 'Xoʻroz (You)', combo: 'It (Xu)', xing: 'Sichqon (Zi)', clash_desc: "Xo'roz yili/oyi kelganda: Odamlar o'rtasidagi munosabatlarda (ayniqsa, oilada va do'stlar bilan) xiyonat yoki keskin tushunmovchiliklar yuzaga keladi. Chegarangizni keskin himoya qilasiz." },
+  { id: 4, name: 'Chen', animal: 'Ajdarho', el: 'Earth', hidden: 'Wu (60%), Yi (30%), Gui (10%)', stage: 'Qabr/Ombor', clash: 'It (Xu)', combo: 'Xoʻroz (You)', xing: 'Ajdarho (Chen)', clash_desc: "It yili/oyi kelganda: Atrofdagilar bilan yashirin kurash, ijtimoiy statusda o'zgarishlar. Eski tizim buzilib yangisi quriladi. Boylik ombori ochilishi mumkin. \nJazo (Xing): Boshqa Ajdarho bilan uchrashganda o'z-o'zini jazolash — xatolarini bilsada qaytaraverish." },
+  { id: 5, name: 'Si', animal: 'Ilon', el: 'Fire', hidden: 'Bing (60%), Geng (30%), Wu (10%)', stage: 'Tugʻilish', clash: 'Toʻngʻiz (Hai)', combo: 'Maymun (Shen)', xing: 'Yoʻlbars, Maymun', clash_desc: "To'ng'iz yili/oyi kelganda: Fikrlar tarqoqligi, maqsadsizlik yuzaga keladi. Shaxsiy sirlarning oshkor bo'lishi yoki atrofingizdagi odamlarning sizni tushunmasligi kabi inqirozli davr." },
+  { id: 6, name: 'Wu', animal: 'Ot', el: 'Fire', hidden: 'Ding (70%), Ji (30%)', stage: 'Choʻqqi', clash: 'Sichqon (Zi)', combo: 'Qoʻy (Wei)', xing: 'Ot (Wu)', clash_desc: "Sichqon yili/oyi kelganda: Kuchli ruhiy siqilish, karyerada to'satdan o'zgarish. Rahbariyat bilan ziddiyatlarga bormaslik, sokinlik va chuqur tahlil bilan o'tkazish tavsiya etiladi. \nJazo (Xing): Boshqa Ot bilan uchrashganda o'z-o'zini jazolash — yomon illatlarga berilish." },
+  { id: 7, name: 'Wei', animal: 'Qoʻy', el: 'Earth', hidden: 'Ji (60%), Ding (30%), Yi (10%)', stage: 'Qabr/Ombor', clash: 'Sigir (Chou)', combo: 'Ot (Wu)', xing: 'Sigir, It', clash_desc: "Sigir yili/oyi kelganda: Oila a'zolari bilan yoki ko'chmas mulk masalalarida kutilmagan to'siqlar. Barcha xujjatlarni ikki marta tekshirish talab etiladi. Boylik ombori ochilishi mumkin." },
+  { id: 8, name: 'Shen', animal: 'Maymun', el: 'Metal', hidden: 'Geng (60%), Ren (30%), Wu (10%)', stage: 'Tugʻilish', clash: 'Yoʻlbars (Yin)', combo: 'Ilon (Si)', xing: 'Yoʻlbars, Ilon', clash_desc: "Yo'lbars yili/oyi kelganda: Kuchli qarama-qarshiliklar, ish joyini keskin almashtirish yoki ko'chib o'tish zarurati. Qarorlarni uzoq o'ylab emas, balki tezkor vaziyatga moslashib qabul qilish kerak." },
+  { id: 9, name: 'You', animal: 'Xoʻroz', el: 'Metal', hidden: 'Xin (100%)', stage: 'Choʻqqi', clash: 'Quyon (Mao)', combo: 'Ajdarho (Chen)', xing: 'Xoʻroz (You)', clash_desc: "Quyon yili/oyi kelganda: Moliyaviy yo'qotishlar xavfi va shaxsiy munosabatlardagi sovuqlik. O'z so'zlaringizni nazorat qiling, 'tilingiz — dushmaningiz' bo'lishi mumkin. \nJazo (Xing): Boshqa Xo'roz bilan uchrashganda o'z-o'zini jazolash — ichkilik yoki nosog'lom turmush tarziga moyillik." },
+  { id: 10, name: 'Xu', animal: 'It', el: 'Earth', hidden: 'Wu (60%), Xin (30%), Ding (10%)', stage: 'Qabr/Ombor', clash: 'Ajdarho (Chen)', combo: 'Quyon (Mao)', xing: 'Sigir, Qoʻy', clash_desc: "Ajdarho yili/oyi kelganda: Kuchli ichki o'zgarishlar, ruhiy inqirozlar va dunyoqarashning sinishi. Ishonchli odamlaringiz pand berishi mumkin. Ammo ruhiy o'sish va ombor ochilishi uchun eng yaxshi davr." },
+  { id: 11, name: 'Hai', animal: 'Toʻngʻiz', el: 'Water', hidden: 'Ren (70%), Jia (30%)', stage: 'Tugʻilish', clash: 'Ilon (Si)', combo: 'Yoʻlbars (Yin)', xing: 'Toʻngʻiz (Hai)', clash_desc: "Ilon yili/oyi kelganda: Rejalarning barbod bo'lishi, kutilmagan moliyaviy sarf-xarajatlar. Atrofdagilar g'oyalaringizni o'g'irlashi yoki raqobat kuchayishi kuzatiladi. Murosasozlik asosiy qurolingiz. \nJazo (Xing): Boshqa To'ng'iz bilan uchrashganda o'z-o'zini jazolash — tushkunlik va o'zini qurbon qilish." }
+];
+
+// --- 2. ASOSIY ILOVA KOMPONENTI ---
+export default function App() {
+  const [activeTab, setActiveTab] = useState('qollanma'); 
+  const [formData, setFormData] = useState({
+    year: 1988, month: 8, day: 25, hour: '', min: '', gender: 'male', location: 'Toshkent'
+  });
+  const [chart, setChart] = useState(null);
+
+  // --- KENGAYTIRILGAN HISOBLASH ALGORITMI (BARCHA QATLAMLA BILAN) ---
+  const calculateProBaZi = (data) => {
+    // 1. Vaqt va Ustunlarni aniqlash (Zhen Tai Yang Shi va Jie Qi tamoyillari asosida simulyatsiya)
+    const yIndex = (data.year - 4) % 60;
+    const yearStem = STEMS[(yIndex + 60) % 10];
+    const yearBranch = BRANCHES[(yIndex + 60) % 12];
+
+    const monthStemIndex = ((data.year % 5) * 2 + data.month) % 10
